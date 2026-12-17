@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
-import pool from "../../lib/db";
-import { getRoomsWithTodayStatus } from "../../lib/rooms";
 import { requireRole } from "../../lib/auth";
+import { backendRequest } from "../../lib/backend-api";
 import { addRoom, addUser } from "../actions";
 import DashboardNav from "../components/DashboardNav";
 import RoomList from "../components/RoomList";
@@ -15,10 +14,7 @@ export default async function AdminPage({ searchParams }) {
   }
 
   const params = await searchParams;
-  const rooms = await getRoomsWithTodayStatus();
-  const [users] = await pool.execute(
-    "SELECT id, username, role FROM users ORDER BY id",
-  );
+  const { rooms, users } = await backendRequest("/api/admin/dashboard");
 
   return (
     <div className="dashboardPage">

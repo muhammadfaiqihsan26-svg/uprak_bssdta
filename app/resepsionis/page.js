@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
-import pool from "../../lib/db";
-import { getRoomsWithTodayStatus } from "../../lib/rooms";
 import { requireRole } from "../../lib/auth";
+import { backendRequest } from "../../lib/backend-api";
 import { createBooking, updateBookingStatus } from "../actions";
 import DashboardNav from "../components/DashboardNav";
 import RoomImage from "../components/RoomImage";
@@ -16,18 +15,10 @@ export default async function ResepsionisPage({ searchParams }) {
   }
 
   const params = await searchParams;
-  const rooms = await getRoomsWithTodayStatus();
+  const { rooms, databaseDate, bookings } = await backendRequest(
+    "/api/receptionist/dashboard",
+  );
   const availableRooms = rooms.filter((room) => Number(room.occupied_today) === 0);
-  const [[databaseDate]] = await pool.query(
-    "SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS today",
-  );
-  const [bookings] = await pool.execute(
-    `SELECT b.id, b.tamu, b.checkin, b.checkout, b.total, b.status,
-            r.nomor, r.tipe, r.gambar
-     FROM bookings b
-     JOIN rooms r ON r.id = b.room_id
-     ORDER BY b.id DESC`,
-  );
 
   return (
     <div className="dashboardPage">

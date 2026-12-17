@@ -1,14 +1,14 @@
 import Link from "next/link";
-import pool from "../lib/db";
 import { getSession } from "../lib/auth";
+import { backendRequest } from "../lib/backend-api";
 import { login } from "./actions";
 import RoomImage from "./components/RoomImage";
 
 export default async function Home({ searchParams }) {
   const params = await searchParams;
-  const [rooms] = await pool.execute(
-    "SELECT id, nomor, tipe, harga, gambar FROM rooms ORDER BY nomor",
-  );
+  const { rooms } = await backendRequest("/api/rooms", {
+    authenticated: false,
+  });
   const session = await getSession();
 
   return (

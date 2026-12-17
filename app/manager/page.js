@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
-import pool from "../../lib/db";
-import { getRoomsWithTodayStatus } from "../../lib/rooms";
 import { requireRole } from "../../lib/auth";
+import { backendRequest } from "../../lib/backend-api";
 import DashboardNav from "../components/DashboardNav";
 import RoomList from "../components/RoomList";
 
@@ -13,31 +12,9 @@ export default async function ManagerPage() {
     redirect("/");
   }
 
-  const [[summary]] = await pool.query(
-    `SELECT
-       COALESCE(SUM(CASE WHEN status = 'checkout' THEN total ELSE 0 END), 0) AS pendapatan,
-       COUNT(*) AS total_pemesanan,
-       COALESCE(SUM(CASE WHEN status = 'checkout' THEN 1 ELSE 0 END), 0) AS selesai
-     FROM bookings`,
+  const { summary, roomReport, bookings, rooms } = await backendRequest(
+    "/api/manager/dashboard",
   );
-  const [roomReport] = await pool.execute(
-    `SELECT r.nomor, r.tipe,
-            COUNT(b.id) AS pemesanan,
-            COALESCE(SUM(CASE WHEN b.status = 'checkout' THEN b.total ELSE 0 END), 0) AS pendapatan
-     FROM rooms r
-     LEFT JOIN bookings b ON b.room_id = r.id
-     GROUP BY r.id, r.nomor, r.tipe
-     ORDER BY pendapatan DESC`,
-  );
-  const [bookings] = await pool.execute(
-    `SELECT b.id, b.tamu, b.checkin, b.checkout, b.total, b.status,
-            r.nomor, r.tipe
-     FROM bookings b
-     JOIN rooms r ON r.id = b.room_id
-     ORDER BY b.id DESC
-     LIMIT 50`,
-  );
-  const rooms = await getRoomsWithTodayStatus();
 
   return (
     <div className="dashboardPage">
