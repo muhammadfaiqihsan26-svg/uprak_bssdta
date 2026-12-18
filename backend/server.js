@@ -4,6 +4,7 @@ import path from "node:path";
 import express from "express";
 import multer from "multer";
 import pool from "../lib/db.js";
+import { initDatabase } from "./init-db.js";
 import {
   createSessionToken,
   hashPassword,
@@ -541,6 +542,8 @@ app.use((error, _request, response, _next) => {
   console.error("API request failed:", error.code || error.name || "Error");
   response.status(500).json({ error: "Terjadi kesalahan pada server." });
 });
+
+await initDatabase();
 
 const port = Number(process.env.PORT || 4000);
 const server = app.listen(port, "0.0.0.0", () => {
